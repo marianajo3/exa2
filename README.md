@@ -847,3 +847,187 @@ Hemos trabajado todos los componentes del examen práctico anterior y, según tu
 La solución incluye algunas adaptaciones respecto al código incompleto del profesor, especialmente en el filtrado, ordenamiento y uso de `SetPath`.
 
 Para mañana, no necesitas memorizar los siete archivos completos. **Necesitas reconocer qué archivo debes modificar dependiendo de lo que te solicite el examen.** Además, podrás consultar los materiales de clase durante la parte práctica.
+Esta pregunta es clave para el examen. En Java hay nombres que puedes inventar, otros que deben coincidir entre archivos y otros que son instrucciones propias de Spring que no puedes cambiar.
+
+Vamos a separarlos en tres grupos.
+
+1. Nombres que puedes inventar
+
+Siempre que mantengas la coherencia en el código, puedes elegir estos nombres.
+
+Ejemplo de nuestro código	Puedes cambiarlo por
+ServiceBuscarClient	EmpleadoClient
+listar()	obtenerEmpleados()
+gsonList	listaOriginal
+buscarempleado	listaFiltrada
+item_a	letra
+item_b	orden
+responseJson	respuesta
+newEmployee	empleadoNuevo
+EmployeeController	EmpleadoController
+id: filtrar-empleados del Gateway	id: ruta-5
+
+Por ejemplo, estos dos códigos hacen lo mismo:
+
+String listar = serviceBuscarClient.listar();
+String datos = serviceBuscarClient.listar();
+
+Solamente hemos cambiado el nombre de una variable.
+
+Eso sí, si cambias el nombre de una clase o interfaz pública, también debe coincidir con el nombre de su archivo .java.
+
+2. Nombres que obligatoriamente deben coincidir
+
+Esta es la parte más importante.
+
+A. Nombre del microservicio
+
+Service_Listar → application.yml
+
+spring:
+  application:
+    name: service-employee-hr
+
+Mismo nombre
+
+Service_Buscar → ServiceBuscarClient.java
+
+@FeignClient(name = "service-employee-hr")
+
+Mismo nombre
+
+API Gateway → application.yml
+
+uri: lb://service-employee-hr
+
+Si el profesor cambia el nombre del servicio, debes revisar estos tres lugares.
+
+B. Rutas de los endpoints
+
+Service_Listar — EmployeeController.java
+
+@RequestMapping("/rh/empleado")
+@GetMapping("/")
+
+Ruta completa: /rh/empleado/
+
+Service_Buscar — ServiceBuscarClient.java
+
+@GetMapping("/rh/empleado/")
+String listar();
+
+API Gateway — application.yml
+
+filters:
+  - SetPath=/rh/empleado/
+
+Feign y Gateway deben apuntar a la ruta que realmente existe en el controlador.
+
+C. Parámetros de la URL
+
+Mira los colores:
+
+@GetMapping(”/buscar/{id}”)
+
+public Employee buscar(
+
+@PathVariable(“id”) Integer codigo) {
+
+return repository.findById(codigo).get();
+
+}
+
+Los nombres verdes deben coincidir.
+
+Los nombres naranjas deben coincidir.
+
+Fíjate que id y codigo pueden ser diferentes. Lo importante es que cada uno coincida donde corresponde.
+
+D. Métodos de OpenFeign
+
+ServiceBuscarClient.java
+
+String listar();
+
+BuscarController.java
+
+String datos = serviceBuscarClient.listar();
+
+Si cambias listar() por obtener(), debes cambiarlo en ambos archivos.
+
+E. Atributos de las entidades
+
+Si el profesor te entrega Employee.java con:
+
+private String firstName;
+public String getFirstName() {
+    return firstName;
+}
+
+Debes utilizar los nombres que realmente existen.
+
+employee.getFirstName();
+Sort.by(Sort.Direction.ASC, "firstName");
+
+No puedes inventarte getNombre() si ese método no existe en la entidad.
+
+3. Instrucciones que NO puedes cambiar
+
+Son comandos de Java, Spring, JPA o Gson.
+
+Instrucción	Función
+@RestController	Declarar controlador.
+@GetMapping	Recibir GET.
+@PostMapping	Recibir POST.
+@PathVariable	Recibir parámetro URL.
+@RequestBody	Recibir JSON.
+@FeignClient	Declarar cliente Feign.
+@EnableFeignClients	Habilitar Feign.
+findAll()	Consultar todos.
+findById()	Buscar por ID.
+save()	Guardar en BD.
+fromJson()	JSON a objeto.
+toJson()	Objeto a JSON.
+add()	Agregar a una lista.
+put()	Agregar a un HashMap.
+reversed()	Invertir el orden.
+StripPrefix	Eliminar segmentos.
+PrefixPath	Agregar prefijo.
+Path	Comprobar la ruta.
+Method	Comprobar el método HTTP.
+
+4. Simulador para entenderlo
+
+Imagina que en el examen de hoy el profesor cambia el nombre del microservicio. Mira qué archivos deben actualizarse.
+
+Nombre del microservicio
+
+Service_Listar — application.yml
+
+spring: application: name: service-employee-hr
+
+Service_Buscar — ServiceBuscarClient.java
+
+@FeignClient(name = "service-employee-hr")
+
+API Gateway — application.yml
+
+uri: lb://service-employee-hr
+
+Prueba escribir service-productos y observa cómo cambian los tres archivos.
+
+5. Resumen para memorizar antes del examen
+
+Elemento	Regla
+Variables Java	Puedes elegirlas.
+Nombres de métodos propios	Puedes elegirlos.
+Nombres de clases propias	Puedes elegirlos.
+ID de las rutas Gateway	Puedes elegirlo, debe ser único.
+Nombre del microservicio	Debe coincidir en YAML, Feign y Gateway.
+Endpoints	Deben coincidir entre quien ofrece y quien consume.
+Nombre de la base de datos	Debe coincidir con MySQL.
+Atributos y getters	Deben existir en la entidad.
+Puertos	Deben respetar el enunciado y no entrar en conflicto.
+Comandos de Spring y Java	No se inventan.
+
+Mi recomendación para hoy: cuando copies código de tu repositorio, presta especial atención a los nombres de los microservicios, las rutas y los atributos de las entidades. Esas son las tres cosas que más probablemente tendrás que adaptar al nuevo examen.
