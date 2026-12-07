@@ -1,0 +1,75 @@
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+
+            # 1. LISTAR EMPLEADOS
+            - id: listar-empleados
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee/
+                - Method=GET
+              filters:
+                - SetPath=/rh/empleado/
+
+            # 2. REGISTRAR EMPLEADO
+            - id: registrar-empleado
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee
+                - Method=POST
+              filters:
+                - SetPath=/rh/empleado
+
+            # 3. BUSCAR POR ID
+            - id: buscar-por-id
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee/{id}
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - PrefixPath=/rh/empleado
+
+            # 4. ORDENAR EMPLEADOS
+            - id: ordenar-empleados
+              uri: lb://service-employee-hr
+              predicates:
+                - Path=/api/employee_plus/list_orderby/{column}
+                - Method=GET
+              filters:
+                - StripPrefix=3
+                - PrefixPath=/rh/empleado/ordenarpor
+
+            # 5. FILTRAR EMPLEADOS
+            - id: filtrar-empleados
+              uri: lb://service-buscar-hr
+              predicates:
+                - Path=/api/employee_plus/filter_word_and_orderby/{letra}/{orderby}
+                - Method=GET
+              filters:
+                - StripPrefix=3
+                - PrefixPath=/rh/filtrarempleado
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info

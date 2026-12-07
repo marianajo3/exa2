@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: service-buscar-hr
+
+server:
+  port: 8044
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+info:
+  app:
+    name: EurekaClient Examen service-buscar-hr
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,beans,loggers,info

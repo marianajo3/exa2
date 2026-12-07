@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: service-employee-hr
+  datasource:
+    url: jdbc:mysql://localhost:3306/hr
+    username: root
+    password: 12345678
+  jpa:
+    hibernate:
+      naming:
+        physical-strategy:
+          org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
+server:
+  port: 8074
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
